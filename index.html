@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -9,270 +8,255 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-–fg: #1a1a2e;
-–bg: #ffffff;
-–accent: #003366;
-–border: #333;
-–btn-bg: #f0f0f0;
-–btn-hover: #ddd;
-–btn-active: #ccc;
-–radius: 8px;
+  --fg: #1a1a2e;
+  --bg: #ffffff;
+  --accent: #003366;
+  --border: #333;
+  --btn-bg: #f0f0f0;
+  --btn-hover: #ddd;
+  --radius: 8px;
 }
 
 html, body {
-font-family: ‘Helvetica Neue’, ‘Hiragino Kaku Gothic ProN’, ‘Noto Sans JP’, sans-serif;
-background: var(–bg);
-color: var(–fg);
-min-height: 100dvh;
--webkit-user-select: none;
-user-select: none;
-touch-action: manipulation;
+  font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 }
 
 body {
-display: flex;
-flex-direction: column;
-align-items: center;
-padding: 12px;
-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 12px;
 }
 
 /* ===== Main Layout ===== */
 .main-area {
-display: flex;
-flex-wrap: wrap;
-justify-content: center;
-align-items: center; /* 縦中央揃え */
-gap: 20px;
-width: 100%;
-max-width: 900px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
 }
 
 .clock-section {
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .instruction-section {
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 10px;
-/* 時計の中心高さに揃えるため自己調整 */
-align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
 }
 
 /* ===== Analog Clock ===== */
 .clock-container {
-position: relative;
-width: min(70vw, 340px);
-height: min(70vw, 340px);
+  position: relative;
+  width: min(70vw, 340px);
+  height: min(70vw, 340px);
 }
 
 canvas#clockCanvas {
-width: 100%;
-height: 100%;
-cursor: grab;
-touch-action: none;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
 }
 
 canvas#clockCanvas:active { cursor: grabbing; }
 
 .digital-display {
-text-align: center;
-font-size: clamp(24px, 5vw, 36px);
-font-weight: bold;
-letter-spacing: 2px;
-min-height: 1.4em;
-color: var(–accent);
+  text-align: center;
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: bold;
+  letter-spacing: 2px;
+  min-height: 1.4em;
+  color: var(--accent);
 }
 
 .digital-display.hidden { display: none; }
-
-/* アナログ非表示 */
 .clock-container.hidden { display: none; }
 
-/* ===== Buttons ===== */
-/* スタート/ストップ: 枠なし、アイコンのみ */
+/* ===== Icon Buttons (▷▢) ===== */
+/* 時計の数字サイズ相当、黒線のみ、細く目立たなく */
 .icon-btn {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-font-size: clamp(32px, 7vw, 48px);
-background: none;
-border: none;
-cursor: pointer;
-padding: 4px 8px;
-color: var(–fg);
-line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 3vw, 20px);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  color: #1a1a2e;
+  line-height: 1;
+  opacity: 0.55;
+  font-weight: normal;
 }
 
-.icon-btn:hover { opacity: 0.7; }
-.icon-btn:active { opacity: 0.5; }
-.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.icon-btn:hover { opacity: 0.85; }
+.icon-btn:active { opacity: 0.4; }
+.icon-btn:disabled { opacity: 0.2; cursor: default; }
 
 .btn-row {
-display: flex;
-gap: 10px;
-flex-wrap: wrap;
-justify-content: center;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 /* ===== Instruction Display ===== */
-/* 枠なし */
 .instruction-text {
-font-size: clamp(20px, 5vw, 32px);
-font-weight: bold;
-line-height: 1.6;
-white-space: nowrap;
-text-align: center;
-}
-
-.instruction-text .number {
-font-size: clamp(32px, 7vw, 52px);
-color: var(–accent);
-}
-
-.instruction-text .direction {
-font-size: clamp(28px, 6vw, 44px);
-color: var(–accent);
+  font-size: clamp(20px, 5vw, 32px);
+  font-weight: bold;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--accent);
 }
 
 /* ===== Settings ===== */
-/* 歯車: 丸枠なし */
 .settings-toggle {
-position: fixed;
-bottom: 12px;
-left: 12px;
-width: 44px;
-height: 44px;
-border: none;
-background: none;
-cursor: pointer;
-display: flex;
-align-items: center;
-justify-content: center;
-z-index: 100;
-font-size: 28px;
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  font-size: 28px;
 }
 
 .settings-toggle:hover { opacity: 0.7; }
 
 .settings-overlay {
-display: none;
-position: fixed;
-inset: 0;
-background: rgba(0,0,0,0.4);
-z-index: 200;
-justify-content: center;
-align-items: center;
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
 }
 
 .settings-overlay.open { display: flex; }
 
 .settings-panel {
-background: var(–bg);
-border: 2px solid var(–border);
-border-radius: var(–radius);
-padding: 24px;
-width: min(90vw, 420px);
-max-height: 85dvh;
-overflow-y: auto;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: min(90vw, 420px);
+  max-height: 85dvh;
+  overflow-y: auto;
 }
 
 .settings-panel h2 {
-font-size: 22px;
-margin-bottom: 16px;
-text-align: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+  text-align: center;
 }
 
 .setting-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 8px 0;
-border-bottom: 1px solid #e0e0e0; /* 細く */
-flex-wrap: wrap;
-gap: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e0e0e0;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .setting-row:last-child { border-bottom: none; }
 
 .setting-label {
-font-size: 15px;
-font-weight: bold;
-flex: 1;
-min-width: 140px;
+  font-size: 15px;
+  font-weight: bold;
+  flex: 1;
+  min-width: 140px;
 }
 
 .setting-control {
-display: flex;
-align-items: center;
-gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .setting-control select,
 .setting-control input {
-font-size: 15px;
-padding: 4px 8px;
-border: 1px solid #aaa; /* 細く */
-border-radius: 4px;
-background: var(–bg);
-min-height: 36px;
+  font-size: 15px;
+  padding: 4px 8px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: var(--bg);
+  min-height: 36px;
 }
 
-/* ▽△ 枠なし */
 .spin-btn {
-width: 32px;
-height: 32px;
-font-size: 18px;
-border: none;
-background: none;
-cursor: pointer;
-display: flex;
-align-items: center;
-justify-content: center;
-color: var(–fg);
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
 }
 
 .spin-btn:hover { opacity: 0.6; }
 
 .spin-val {
-min-width: 36px;
-text-align: center;
-font-size: 17px;
-font-weight: bold;
+  min-width: 36px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
 }
 
 .settings-close {
-display: block;
-margin: 16px auto 0;
-padding: 8px 28px;
-font-size: 16px;
-font-weight: bold;
-border: 1px solid #aaa; /* 細く */
-border-radius: var(–radius);
-background: var(–btn-bg);
-cursor: pointer;
+  display: block;
+  margin: 16px auto 0;
+  padding: 8px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  border: 1px solid #aaa;
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  cursor: pointer;
 }
 
-.settings-close:hover { background: var(–btn-hover); }
+.settings-close:hover { background: var(--btn-hover); }
 
 /* ===== Responsive ===== */
 @media (max-width: 640px) {
-.main-area {
-flex-direction: column;
-align-items: center;
-}
-.clock-container {
-width: min(80vw, 300px);
-height: min(80vw, 300px);
-}
+  .main-area {
+    flex-direction: column;
+    align-items: center;
+  }
+  .clock-container {
+    width: min(80vw, 300px);
+    height: min(80vw, 300px);
+  }
 }
 </style>
-
 </head>
 <body>
 
@@ -289,10 +273,9 @@ height: min(80vw, 300px);
   </div>
 
   <!-- Instruction Section -->
-
   <div class="instruction-section">
     <div class="instruction-text" id="instructionText">
-      の <span class="number" id="instrNumber">--</span>分<span class="direction" id="instrDir">--</span>
+      の <span id="instrNumber">--</span>分<span id="instrDir">--</span>
     </div>
     <div class="btn-row">
       <button class="icon-btn" id="instrRouletteBtn">▷</button>
@@ -301,73 +284,67 @@ height: min(80vw, 300px);
 </div>
 
 <!-- Settings Toggle -->
-
 <button class="settings-toggle" id="settingsToggle" aria-label="設定">⚙</button>
 
 <!-- Settings Overlay -->
-
 <div class="settings-overlay" id="settingsOverlay">
   <div class="settings-panel">
     <h2>設定</h2>
 
-```
-<div class="setting-row">
-  <span class="setting-label">時計の刻み</span>
-  <div class="setting-control">
-    <select id="setClockStep">
-      <option value="1">1分</option>
-      <option value="5" selected>5分</option>
-      <option value="10">10分</option>
-    </select>
-  </div>
-</div>
+    <div class="setting-row">
+      <span class="setting-label">時計の刻み</span>
+      <div class="setting-control">
+        <select id="setClockStep">
+          <option value="1">1分</option>
+          <option value="5" selected>5分</option>
+          <option value="10">10分</option>
+        </select>
+      </div>
+    </div>
 
-<div class="setting-row">
-  <span class="setting-label">時刻指示の刻み</span>
-  <div class="setting-control">
-    <select id="setInstrStep">
-      <option value="1">1分</option>
-      <option value="5" selected>5分</option>
-      <option value="10">10分</option>
-    </select>
-  </div>
-</div>
+    <div class="setting-row">
+      <span class="setting-label">時刻指示の刻み</span>
+      <div class="setting-control">
+        <select id="setInstrStep">
+          <option value="1">1分</option>
+          <option value="5" selected>5分</option>
+          <option value="10">10分</option>
+        </select>
+      </div>
+    </div>
 
-<div class="setting-row">
-  <span class="setting-label">停止までの時間</span>
-  <div class="setting-control">
-    <button class="spin-btn" id="decDecel">▽</button>
-    <span class="spin-val" id="valDecel">3</span>
-    <button class="spin-btn" id="incDecel">△</button>
-    <span>秒</span>
-  </div>
-</div>
+    <div class="setting-row">
+      <span class="setting-label">停止までの時間</span>
+      <div class="setting-control">
+        <button class="spin-btn" id="decDecel">▽</button>
+        <span class="spin-val" id="valDecel">3</span>
+        <button class="spin-btn" id="incDecel">△</button>
+        <span>秒</span>
+      </div>
+    </div>
 
-<div class="setting-row">
-  <span class="setting-label">前後設定</span>
-  <div class="setting-control">
-    <select id="setDirection">
-      <option value="random" selected>ランダム</option>
-      <option value="before">前のみ</option>
-      <option value="after">後のみ</option>
-    </select>
-  </div>
-</div>
+    <div class="setting-row">
+      <span class="setting-label">前後設定</span>
+      <div class="setting-control">
+        <select id="setDirection">
+          <option value="random" selected>ランダム</option>
+          <option value="before">前のみ</option>
+          <option value="after">後のみ</option>
+        </select>
+      </div>
+    </div>
 
-<div class="setting-row">
-  <span class="setting-label">表示モード</span>
-  <div class="setting-control">
-    <select id="setDisplay">
-      <option value="analog">アナログのみ</option>
-      <option value="both">デジタル併記</option>
-      <option value="digital">デジタルのみ</option>
-    </select>
-  </div>
-</div>
+    <div class="setting-row">
+      <span class="setting-label">表示モード</span>
+      <div class="setting-control">
+        <select id="setDisplay">
+          <option value="analog">アナログのみ</option>
+          <option value="both">デジタル併記</option>
+        </select>
+      </div>
+    </div>
 
-<button class="settings-close" id="settingsClose">閉じる</button>
-```
-
+    <button class="settings-close" id="settingsClose">閉じる</button>
   </div>
 </div>
 
@@ -424,12 +401,8 @@ setDisplay.addEventListener('change', () => {
 
 function applyDisplayMode() {
   const m = state.displayMode;
-  // アナログ表示
-  clockContainer.classList.toggle('hidden', m === 'digital');
-  // デジタル表示
+  clockContainer.classList.toggle('hidden', false); // always show analog (no digital-only)
   digitalDisplay.classList.toggle('hidden', m === 'analog');
-  // クロックボタンの表示（アナログなければ不要）
-  clockBtn.parentElement.style.display = m === 'digital' ? 'none' : '';
   updateDigital();
 }
 
@@ -538,67 +511,97 @@ function snapMinutes(m, step) {
 }
 
 // ===== Drag to set time =====
-function getAngleFromEvent(e) {
+// タッチ改善：canvas座標をきちんと取得し、毎フレームで確実に処理する
+let prevAngle = null;
+let lastTouchId = null;
+
+function getPos(e) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
   let clientX, clientY;
-  if (e.touches) {
-    clientX = e.touches[0].clientX;
-    clientY = e.touches[0].clientY;
+  if (e.touches && e.touches.length > 0) {
+    // 最初のタッチポイントを追跡
+    const touch = e.touches[0];
+    clientX = touch.clientX;
+    clientY = touch.clientY;
+  } else if (e.changedTouches && e.changedTouches.length > 0) {
+    clientX = e.changedTouches[0].clientX;
+    clientY = e.changedTouches[0].clientY;
   } else {
     clientX = e.clientX;
     clientY = e.clientY;
   }
-  const x = (clientX - rect.left) * scaleX - canvas.width / 2;
-  const y = (clientY - rect.top) * scaleY - canvas.height / 2;
-  return Math.atan2(y, x);
+  // canvasの論理サイズに合わせてスケール
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (clientX - rect.left) * scaleX - canvas.width / 2,
+    y: (clientY - rect.top) * scaleY - canvas.height / 2,
+  };
 }
 
-let prevAngle = null;
+function getAngle(e) {
+  const pos = getPos(e);
+  return Math.atan2(pos.y, pos.x);
+}
 
-function startDrag(e) {
+function onDragStart(e) {
   if (state.clockSpinning) return;
-  state.dragging = true;
-  prevAngle = getAngleFromEvent(e);
   e.preventDefault();
+  state.dragging = true;
+  prevAngle = getAngle(e);
 }
 
-function moveDrag(e) {
+function onDragMove(e) {
   if (!state.dragging) return;
   e.preventDefault();
-  const angle = getAngleFromEvent(e);
-  if (prevAngle === null) { prevAngle = angle; return; }
+  e.stopPropagation();
+
+  const angle = getAngle(e);
+  if (prevAngle === null) {
+    prevAngle = angle;
+    return;
+  }
 
   let delta = angle - prevAngle;
+  // 角度のラップアラウンド処理
   if (delta > Math.PI) delta -= Math.PI * 2;
   if (delta < -Math.PI) delta += Math.PI * 2;
 
+  // deltaラジアン → 分換算（60分 = 2π）
   const deltaMin = (delta / (Math.PI * 2)) * 60;
-  let newMin = state.hours * 60 + state.minutes + deltaMin;
-  while (newMin < 0) newMin += 720;
-  while (newMin >= 720) newMin -= 720;
+  let total = state.hours * 60 + state.minutes + deltaMin;
+  while (total < 0) total += 720;
+  while (total >= 720) total -= 720;
 
-  state.hours = Math.floor(newMin / 60) % 12;
-  state.minutes = ((newMin % 60) + 60) % 60;
-  state.minutes = snapMinutes(state.minutes, state.clockStep) % 60;
+  state.hours = Math.floor(total / 60) % 12;
+  state.minutes = ((total % 60) + 60) % 60;
 
   prevAngle = angle;
   drawClock();
   updateDigital();
 }
 
-function endDrag() {
+function onDragEnd(e) {
+  if (!state.dragging) return;
   state.dragging = false;
+  // スナップ
+  state.minutes = snapMinutes(Math.round(state.minutes), state.clockStep) % 60;
+  if (state.minutes >= 60) { state.minutes = 0; state.hours = (state.hours + 1) % 12; }
+  drawClock();
+  updateDigital();
   prevAngle = null;
 }
 
-canvas.addEventListener('mousedown', startDrag);
-canvas.addEventListener('mousemove', moveDrag);
-window.addEventListener('mouseup', endDrag);
-canvas.addEventListener('touchstart', startDrag, { passive: false });
-canvas.addEventListener('touchmove', moveDrag, { passive: false });
-window.addEventListener('touchend', endDrag);
+// マウス
+canvas.addEventListener('mousedown', onDragStart, { passive: false });
+window.addEventListener('mousemove', onDragMove, { passive: false });
+window.addEventListener('mouseup', onDragEnd);
+
+// タッチ：canvasに直接バインド、passiveをfalseにして確実にpreventDefault
+canvas.addEventListener('touchstart', onDragStart, { passive: false });
+canvas.addEventListener('touchmove', onDragMove, { passive: false });
+canvas.addEventListener('touchend', onDragEnd, { passive: false });
+canvas.addEventListener('touchcancel', onDragEnd, { passive: false });
 
 // ===== Clock Roulette =====
 let clockAnimId = null;
@@ -752,4 +755,3 @@ applyDisplayMode();
 
 </body>
 </html>
-
