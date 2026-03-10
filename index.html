@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>○時○分の○分前（後）</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–fg: #1a1a2e;
+–bg: #ffffff;
+–accent: #003366;
+–border: #333;
+–btn-bg: #f0f0f0;
+–btn-hover: #ddd;
+–btn-active: #ccc;
+–radius: 8px;
+}
+
+html, body {
+font-family: ‘Helvetica Neue’, ‘Hiragino Kaku Gothic ProN’, ‘Noto Sans JP’, sans-serif;
+background: var(–bg);
+color: var(–fg);
+min-height: 100dvh;
+-webkit-user-select: none;
+user-select: none;
+touch-action: manipulation;
+}
+
+body {
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 12px;
+gap: 12px;
+}
+
+/* ===== Main Layout ===== */
+.main-area {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+align-items: center; /* 縦中央揃え */
+gap: 20px;
+width: 100%;
+max-width: 900px;
+}
+
+.clock-section {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 10px;
+}
+
+.instruction-section {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 10px;
+/* 時計の中心高さに揃えるため自己調整 */
+align-self: center;
+}
+
+/* ===== Analog Clock ===== */
+.clock-container {
+position: relative;
+width: min(70vw, 340px);
+height: min(70vw, 340px);
+}
+
+canvas#clockCanvas {
+width: 100%;
+height: 100%;
+cursor: grab;
+touch-action: none;
+}
+
+canvas#clockCanvas:active { cursor: grabbing; }
+
+.digital-display {
+text-align: center;
+font-size: clamp(24px, 5vw, 36px);
+font-weight: bold;
+letter-spacing: 2px;
+min-height: 1.4em;
+color: var(–accent);
+}
+
+.digital-display.hidden { display: none; }
+
+/* アナログ非表示 */
+.clock-container.hidden { display: none; }
+
+/* ===== Buttons ===== */
+/* スタート/ストップ: 枠なし、アイコンのみ */
+.icon-btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: clamp(32px, 7vw, 48px);
+background: none;
+border: none;
+cursor: pointer;
+padding: 4px 8px;
+color: var(–fg);
+line-height: 1;
+}
+
+.icon-btn:hover { opacity: 0.7; }
+.icon-btn:active { opacity: 0.5; }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+justify-content: center;
+}
+
+/* ===== Instruction Display ===== */
+/* 枠なし */
+.instruction-text {
+font-size: clamp(20px, 5vw, 32px);
+font-weight: bold;
+line-height: 1.6;
+white-space: nowrap;
+text-align: center;
+}
+
+.instruction-text .number {
+font-size: clamp(32px, 7vw, 52px);
+color: var(–accent);
+}
+
+.instruction-text .direction {
+font-size: clamp(28px, 6vw, 44px);
+color: var(–accent);
+}
+
+/* ===== Settings ===== */
+/* 歯車: 丸枠なし */
+.settings-toggle {
+position: fixed;
+bottom: 12px;
+left: 12px;
+width: 44px;
+height: 44px;
+border: none;
+background: none;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 100;
+font-size: 28px;
+}
+
+.settings-toggle:hover { opacity: 0.7; }
+
+.settings-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.4);
+z-index: 200;
+justify-content: center;
+align-items: center;
+}
+
+.settings-overlay.open { display: flex; }
+
+.settings-panel {
+background: var(–bg);
+border: 2px solid var(–border);
+border-radius: var(–radius);
+padding: 24px;
+width: min(90vw, 420px);
+max-height: 85dvh;
+overflow-y: auto;
+}
+
+.settings-panel h2 {
+font-size: 22px;
+margin-bottom: 16px;
+text-align: center;
+}
+
+.setting-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 0;
+border-bottom: 1px solid #e0e0e0; /* 細く */
+flex-wrap: wrap;
+gap: 6px;
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-label {
+font-size: 15px;
+font-weight: bold;
+flex: 1;
+min-width: 140px;
+}
+
+.setting-control {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+
+.setting-control select,
+.setting-control input {
+font-size: 15px;
+padding: 4px 8px;
+border: 1px solid #aaa; /* 細く */
+border-radius: 4px;
+background: var(–bg);
+min-height: 36px;
+}
+
+/* ▽△ 枠なし */
+.spin-btn {
+width: 32px;
+height: 32px;
+font-size: 18px;
+border: none;
+background: none;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+color: var(–fg);
+}
+
+.spin-btn:hover { opacity: 0.6; }
+
+.spin-val {
+min-width: 36px;
+text-align: center;
+font-size: 17px;
+font-weight: bold;
+}
+
+.settings-close {
+display: block;
+margin: 16px auto 0;
+padding: 8px 28px;
+font-size: 16px;
+font-weight: bold;
+border: 1px solid #aaa; /* 細く */
+border-radius: var(–radius);
+background: var(–btn-bg);
+cursor: pointer;
+}
+
+.settings-close:hover { background: var(–btn-hover); }
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+.main-area {
+flex-direction: column;
+align-items: center;
+}
+.clock-container {
+width: min(80vw, 300px);
+height: min(80vw, 300px);
+}
+}
+</style>
+
+</head>
+<body>
+
+<div class="main-area">
+  <!-- Clock Section -->
+  <div class="clock-section">
+    <div class="clock-container" id="clockContainer">
+      <canvas id="clockCanvas" width="680" height="680"></canvas>
+    </div>
+    <div id="digitalDisplay" class="digital-display hidden"></div>
+    <div class="btn-row">
+      <button class="icon-btn" id="clockRouletteBtn">▷</button>
+    </div>
+  </div>
+
+  <!-- Instruction Section -->
+
+  <div class="instruction-section">
+    <div class="instruction-text" id="instructionText">
+      の <span class="number" id="instrNumber">--</span>分<span class="direction" id="instrDir">--</span>
+    </div>
+    <div class="btn-row">
+      <button class="icon-btn" id="instrRouletteBtn">▷</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Toggle -->
+
+<button class="settings-toggle" id="settingsToggle" aria-label="設定">⚙</button>
+
+<!-- Settings Overlay -->
+
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel">
+    <h2>設定</h2>
+
+```
+<div class="setting-row">
+  <span class="setting-label">時計の刻み</span>
+  <div class="setting-control">
+    <select id="setClockStep">
+      <option value="1">1分</option>
+      <option value="5" selected>5分</option>
+      <option value="10">10分</option>
+    </select>
+  </div>
+</div>
+
+<div class="setting-row">
+  <span class="setting-label">時刻指示の刻み</span>
+  <div class="setting-control">
+    <select id="setInstrStep">
+      <option value="1">1分</option>
+      <option value="5" selected>5分</option>
+      <option value="10">10分</option>
+    </select>
+  </div>
+</div>
+
+<div class="setting-row">
+  <span class="setting-label">停止までの時間</span>
+  <div class="setting-control">
+    <button class="spin-btn" id="decDecel">▽</button>
+    <span class="spin-val" id="valDecel">3</span>
+    <button class="spin-btn" id="incDecel">△</button>
+    <span>秒</span>
+  </div>
+</div>
+
+<div class="setting-row">
+  <span class="setting-label">前後設定</span>
+  <div class="setting-control">
+    <select id="setDirection">
+      <option value="random" selected>ランダム</option>
+      <option value="before">前のみ</option>
+      <option value="after">後のみ</option>
+    </select>
+  </div>
+</div>
+
+<div class="setting-row">
+  <span class="setting-label">表示モード</span>
+  <div class="setting-control">
+    <select id="setDisplay">
+      <option value="analog">アナログのみ</option>
+      <option value="both">デジタル併記</option>
+      <option value="digital">デジタルのみ</option>
+    </select>
+  </div>
+</div>
+
+<button class="settings-close" id="settingsClose">閉じる</button>
+```
+
+  </div>
+</div>
+
+<script>
+// ===== State =====
+const state = {
+  hours: 10,
+  minutes: 0,
+  clockStep: 5,
+  instrStep: 5,
+  decelTime: 3,
+  direction: 'random',
+  displayMode: 'analog',
+  clockSpinning: false,
+  instrSpinning: false,
+  dragging: false,
+};
+
+// ===== Elements =====
+const canvas = document.getElementById('clockCanvas');
+const ctx = canvas.getContext('2d');
+const clockContainer = document.getElementById('clockContainer');
+const digitalDisplay = document.getElementById('digitalDisplay');
+const clockBtn = document.getElementById('clockRouletteBtn');
+const instrBtn = document.getElementById('instrRouletteBtn');
+const instrNumber = document.getElementById('instrNumber');
+const instrDir = document.getElementById('instrDir');
+
+const setClockStep = document.getElementById('setClockStep');
+const setInstrStep = document.getElementById('setInstrStep');
+const setDirection = document.getElementById('setDirection');
+const setDisplay = document.getElementById('setDisplay');
+const valDecel = document.getElementById('valDecel');
+
+// ===== Settings Logic =====
+document.getElementById('settingsToggle').addEventListener('click', () => {
+  document.getElementById('settingsOverlay').classList.add('open');
+});
+document.getElementById('settingsClose').addEventListener('click', () => {
+  document.getElementById('settingsOverlay').classList.remove('open');
+});
+document.getElementById('settingsOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+setClockStep.addEventListener('change', () => { state.clockStep = +setClockStep.value; });
+setInstrStep.addEventListener('change', () => { state.instrStep = +setInstrStep.value; });
+setDirection.addEventListener('change', () => { state.direction = setDirection.value; });
+
+setDisplay.addEventListener('change', () => {
+  state.displayMode = setDisplay.value;
+  applyDisplayMode();
+});
+
+function applyDisplayMode() {
+  const m = state.displayMode;
+  // アナログ表示
+  clockContainer.classList.toggle('hidden', m === 'digital');
+  // デジタル表示
+  digitalDisplay.classList.toggle('hidden', m === 'analog');
+  // クロックボタンの表示（アナログなければ不要）
+  clockBtn.parentElement.style.display = m === 'digital' ? 'none' : '';
+  updateDigital();
+}
+
+document.getElementById('decDecel').addEventListener('click', () => {
+  state.decelTime = Math.max(1, state.decelTime - 1);
+  valDecel.textContent = state.decelTime;
+});
+document.getElementById('incDecel').addEventListener('click', () => {
+  state.decelTime = Math.min(10, state.decelTime + 1);
+  valDecel.textContent = state.decelTime;
+});
+
+// ===== Clock Drawing =====
+function drawClock() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const r = Math.min(cx, cy) - 20;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Face
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.stroke();
+
+  // Hour marks and numbers
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const innerR = r - 24;
+    const outerR = r - 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
+    ctx.lineTo(cx + outerR * Math.cos(angle), cy + outerR * Math.sin(angle));
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.stroke();
+
+    const numR = r - 46;
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillStyle = '#1a1a2e';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const num = i === 0 ? 12 : i;
+    ctx.fillText(num, cx + numR * Math.cos(angle), cy + numR * Math.sin(angle));
+  }
+
+  // Minute marks
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    const angle = (i * 6 - 90) * Math.PI / 180;
+    const innerR = r - 12;
+    const outerR = r - 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
+    ctx.lineTo(cx + outerR * Math.cos(angle), cy + outerR * Math.sin(angle));
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#888';
+    ctx.stroke();
+  }
+
+  const totalMin = state.hours * 60 + state.minutes;
+
+  // Hour hand
+  const hAngle = ((totalMin / 720) * 360 - 90) * Math.PI / 180;
+  const hLen = r * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + hLen * Math.cos(hAngle), cy + hLen * Math.sin(hAngle));
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.stroke();
+
+  // Minute hand
+  const mAngle = ((state.minutes / 60) * 360 - 90) * Math.PI / 180;
+  const mLen = r * 0.72;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + mLen * Math.cos(mAngle), cy + mLen * Math.sin(mAngle));
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#003366';
+  ctx.stroke();
+
+  // Center dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fill();
+}
+
+function updateDigital() {
+  const hh = String(state.hours === 0 ? 12 : state.hours).padStart(2, '0');
+  const mm = String(Math.round(state.minutes)).padStart(2, '0');
+  digitalDisplay.textContent = `${hh}:${mm}`;
+}
+
+function snapMinutes(m, step) {
+  return Math.round(m / step) * step;
+}
+
+// ===== Drag to set time =====
+function getAngleFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  let clientX, clientY;
+  if (e.touches) {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  } else {
+    clientX = e.clientX;
+    clientY = e.clientY;
+  }
+  const x = (clientX - rect.left) * scaleX - canvas.width / 2;
+  const y = (clientY - rect.top) * scaleY - canvas.height / 2;
+  return Math.atan2(y, x);
+}
+
+let prevAngle = null;
+
+function startDrag(e) {
+  if (state.clockSpinning) return;
+  state.dragging = true;
+  prevAngle = getAngleFromEvent(e);
+  e.preventDefault();
+}
+
+function moveDrag(e) {
+  if (!state.dragging) return;
+  e.preventDefault();
+  const angle = getAngleFromEvent(e);
+  if (prevAngle === null) { prevAngle = angle; return; }
+
+  let delta = angle - prevAngle;
+  if (delta > Math.PI) delta -= Math.PI * 2;
+  if (delta < -Math.PI) delta += Math.PI * 2;
+
+  const deltaMin = (delta / (Math.PI * 2)) * 60;
+  let newMin = state.hours * 60 + state.minutes + deltaMin;
+  while (newMin < 0) newMin += 720;
+  while (newMin >= 720) newMin -= 720;
+
+  state.hours = Math.floor(newMin / 60) % 12;
+  state.minutes = ((newMin % 60) + 60) % 60;
+  state.minutes = snapMinutes(state.minutes, state.clockStep) % 60;
+
+  prevAngle = angle;
+  drawClock();
+  updateDigital();
+}
+
+function endDrag() {
+  state.dragging = false;
+  prevAngle = null;
+}
+
+canvas.addEventListener('mousedown', startDrag);
+canvas.addEventListener('mousemove', moveDrag);
+window.addEventListener('mouseup', endDrag);
+canvas.addEventListener('touchstart', startDrag, { passive: false });
+canvas.addEventListener('touchmove', moveDrag, { passive: false });
+window.addEventListener('touchend', endDrag);
+
+// ===== Clock Roulette =====
+let clockAnimId = null;
+let clockSpeed = 0;
+
+clockBtn.addEventListener('click', () => {
+  if (!state.clockSpinning) {
+    state.clockSpinning = true;
+    clockBtn.textContent = '▢';
+    clockSpeed = 12 + Math.random() * 6;
+    animateClock();
+  } else {
+    clockBtn.disabled = true;
+    clockBtn.textContent = '…';
+    decelerateClock();
+  }
+});
+
+function animateClock() {
+  if (!state.clockSpinning) return;
+  const deltaMin = clockSpeed / 6;
+  let total = state.hours * 60 + state.minutes + deltaMin;
+  while (total >= 720) total -= 720;
+  state.hours = Math.floor(total / 60) % 12;
+  state.minutes = total % 60;
+  drawClock();
+  updateDigital();
+  clockAnimId = requestAnimationFrame(animateClock);
+}
+
+function decelerateClock() {
+  const startSpeed = clockSpeed;
+  const duration = state.decelTime * 1000;
+  const startTime = performance.now();
+  cancelAnimationFrame(clockAnimId);
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    clockSpeed = startSpeed * (1 - ease);
+
+    const deltaMin = clockSpeed / 6;
+    let total = state.hours * 60 + state.minutes + deltaMin;
+    while (total >= 720) total -= 720;
+    state.hours = Math.floor(total / 60) % 12;
+    state.minutes = total % 60;
+    drawClock();
+    updateDigital();
+
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      state.minutes = snapMinutes(Math.round(state.minutes), state.clockStep) % 60;
+      if (state.minutes === 60) { state.minutes = 0; state.hours = (state.hours + 1) % 12; }
+      drawClock();
+      updateDigital();
+      state.clockSpinning = false;
+      clockBtn.textContent = '▷';
+      clockBtn.disabled = false;
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// ===== Instruction Roulette =====
+let instrAnimId = null;
+let instrCurrentVal = 5;
+let instrCurrentDir = '前';
+let instrTickIndex = 0;
+
+instrBtn.addEventListener('click', () => {
+  if (!state.instrSpinning) {
+    state.instrSpinning = true;
+    instrBtn.textContent = '▢';
+    animateInstr();
+  } else {
+    instrBtn.disabled = true;
+    instrBtn.textContent = '…';
+    decelerateInstr();
+  }
+});
+
+function getInstrCandidates() {
+  const step = state.instrStep;
+  const vals = [];
+  for (let v = step; v <= 60; v += step) vals.push(v);
+  return vals;
+}
+
+function pickDirection() {
+  if (state.direction === 'before') return '前';
+  if (state.direction === 'after') return '後';
+  return Math.random() < 0.5 ? '前' : '後';
+}
+
+function updateInstrDisplay() {
+  instrNumber.textContent = instrCurrentVal;
+  instrDir.textContent = instrCurrentDir;
+}
+
+function animateInstr() {
+  if (!state.instrSpinning) return;
+  const candidates = getInstrCandidates();
+  instrTickIndex = (instrTickIndex + 1) % candidates.length;
+  instrCurrentVal = candidates[instrTickIndex];
+  instrCurrentDir = pickDirection();
+  updateInstrDisplay();
+  instrAnimId = setTimeout(animateInstr, 60);
+}
+
+function decelerateInstr() {
+  clearTimeout(instrAnimId);
+  const duration = state.decelTime * 1000;
+  const startTime = performance.now();
+  const minInterval = 60;
+  const maxInterval = 500;
+  const candidates = getInstrCandidates();
+
+  function step() {
+    const elapsed = performance.now() - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const interval = minInterval + (maxInterval - minInterval) * ease;
+
+    instrTickIndex = (instrTickIndex + 1) % candidates.length;
+    instrCurrentVal = candidates[instrTickIndex];
+    instrCurrentDir = pickDirection();
+    updateInstrDisplay();
+
+    if (t < 1) {
+      setTimeout(step, interval);
+    } else {
+      instrCurrentVal = candidates[Math.floor(Math.random() * candidates.length)];
+      instrCurrentDir = pickDirection();
+      updateInstrDisplay();
+      state.instrSpinning = false;
+      instrBtn.textContent = '▷';
+      instrBtn.disabled = false;
+    }
+  }
+  step();
+}
+
+// ===== Init =====
+drawClock();
+updateDigital();
+updateInstrDisplay();
+applyDisplayMode();
+</script>
+
+</body>
+</html>
+
