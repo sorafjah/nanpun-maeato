@@ -8,9 +8,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --fg: #1a1a2e;
+  --fg: #000;
   --bg: #ffffff;
-  --accent: #003366;
+  --accent: #000;
   --border: #333;
   --btn-bg: #f0f0f0;
   --btn-hover: #ddd;
@@ -90,7 +90,6 @@ canvas#clockCanvas:active { cursor: grabbing; }
 .clock-container.hidden { display: none; }
 
 /* ===== Icon Buttons (▷▢) ===== */
-/* 時計の数字サイズ相当、黒線のみ、細く目立たなく */
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -100,7 +99,7 @@ canvas#clockCanvas:active { cursor: grabbing; }
   border: none;
   cursor: pointer;
   padding: 2px 4px;
-  color: #1a1a2e;
+  color: #000;
   line-height: 1;
   opacity: 0.55;
   font-weight: normal;
@@ -126,6 +125,17 @@ canvas#clockCanvas:active { cursor: grabbing; }
   text-align: center;
   color: var(--accent);
 }
+
+/* タップ可能な前後ラベル */
+#instrDir {
+  display: inline-block;
+  cursor: pointer;
+
+  transition: opacity 0.1s;
+}
+
+#instrDir:hover { opacity: 0.65; }
+#instrDir:active { opacity: 0.35; }
 
 /* ===== Settings ===== */
 .settings-toggle {
@@ -401,7 +411,7 @@ setDisplay.addEventListener('change', () => {
 
 function applyDisplayMode() {
   const m = state.displayMode;
-  clockContainer.classList.toggle('hidden', false); // always show analog (no digital-only)
+  clockContainer.classList.toggle('hidden', false);
   digitalDisplay.classList.toggle('hidden', m === 'analog');
   updateDigital();
 }
@@ -413,6 +423,16 @@ document.getElementById('decDecel').addEventListener('click', () => {
 document.getElementById('incDecel').addEventListener('click', () => {
   state.decelTime = Math.min(10, state.decelTime + 1);
   valDecel.textContent = state.decelTime;
+});
+
+// ===== Tap to toggle 前/後 =====
+instrDir.addEventListener('click', () => {
+  // ルーレット中は無効
+  if (state.instrSpinning) return;
+  // "--" のときは何もしない
+  if (instrCurrentDir === '--') return;
+  instrCurrentDir = instrCurrentDir === '前' ? '後' : '前';
+  updateInstrDisplay();
 });
 
 // ===== Clock Drawing =====
@@ -431,7 +451,7 @@ function drawClock() {
   ctx.fillStyle = '#fff';
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = '#1a1a2e';
+  ctx.strokeStyle = '#000';
   ctx.stroke();
 
   // Hour marks and numbers
@@ -443,12 +463,12 @@ function drawClock() {
     ctx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
     ctx.lineTo(cx + outerR * Math.cos(angle), cy + outerR * Math.sin(angle));
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#1a1a2e';
+    ctx.strokeStyle = '#000';
     ctx.stroke();
 
     const numR = r - 46;
     ctx.font = 'bold 36px sans-serif';
-    ctx.fillStyle = '#1a1a2e';
+    ctx.fillStyle = '#000';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const num = i === 0 ? 12 : i;
@@ -479,7 +499,7 @@ function drawClock() {
   ctx.lineTo(cx + hLen * Math.cos(hAngle), cy + hLen * Math.sin(hAngle));
   ctx.lineWidth = 8;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#1a1a2e';
+  ctx.strokeStyle = '#000';
   ctx.stroke();
 
   // Minute hand
@@ -490,13 +510,13 @@ function drawClock() {
   ctx.lineTo(cx + mLen * Math.cos(mAngle), cy + mLen * Math.sin(mAngle));
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#003366';
+  ctx.strokeStyle = '#000';
   ctx.stroke();
 
   // Center dot
   ctx.beginPath();
   ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-  ctx.fillStyle = '#1a1a2e';
+  ctx.fillStyle = '#000';
   ctx.fill();
 }
 
@@ -511,15 +531,12 @@ function snapMinutes(m, step) {
 }
 
 // ===== Drag to set time =====
-// タッチ改善：canvas座標をきちんと取得し、毎フレームで確実に処理する
 let prevAngle = null;
-let lastTouchId = null;
 
 function getPos(e) {
   const rect = canvas.getBoundingClientRect();
   let clientX, clientY;
   if (e.touches && e.touches.length > 0) {
-    // 最初のタッチポイントを追跡
     const touch = e.touches[0];
     clientX = touch.clientX;
     clientY = touch.clientY;
@@ -530,7 +547,6 @@ function getPos(e) {
     clientX = e.clientX;
     clientY = e.clientY;
   }
-  // canvasの論理サイズに合わせてスケール
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   return {
@@ -563,11 +579,9 @@ function onDragMove(e) {
   }
 
   let delta = angle - prevAngle;
-  // 角度のラップアラウンド処理
   if (delta > Math.PI) delta -= Math.PI * 2;
   if (delta < -Math.PI) delta += Math.PI * 2;
 
-  // deltaラジアン → 分換算（60分 = 2π）
   const deltaMin = (delta / (Math.PI * 2)) * 60;
   let total = state.hours * 60 + state.minutes + deltaMin;
   while (total < 0) total += 720;
@@ -584,7 +598,6 @@ function onDragMove(e) {
 function onDragEnd(e) {
   if (!state.dragging) return;
   state.dragging = false;
-  // スナップ
   state.minutes = snapMinutes(Math.round(state.minutes), state.clockStep) % 60;
   if (state.minutes >= 60) { state.minutes = 0; state.hours = (state.hours + 1) % 12; }
   drawClock();
@@ -592,12 +605,10 @@ function onDragEnd(e) {
   prevAngle = null;
 }
 
-// マウス
 canvas.addEventListener('mousedown', onDragStart, { passive: false });
 window.addEventListener('mousemove', onDragMove, { passive: false });
 window.addEventListener('mouseup', onDragEnd);
 
-// タッチ：canvasに直接バインド、passiveをfalseにして確実にpreventDefault
 canvas.addEventListener('touchstart', onDragStart, { passive: false });
 canvas.addEventListener('touchmove', onDragMove, { passive: false });
 canvas.addEventListener('touchend', onDragEnd, { passive: false });
@@ -670,7 +681,7 @@ function decelerateClock() {
 // ===== Instruction Roulette =====
 let instrAnimId = null;
 let instrCurrentVal = 5;
-let instrCurrentDir = '前';
+let instrCurrentDir = '--';
 let instrTickIndex = 0;
 
 instrBtn.addEventListener('click', () => {
@@ -735,7 +746,6 @@ function decelerateInstr() {
     if (t < 1) {
       setTimeout(step, interval);
     } else {
-      // 最後はそのまま止める（ランダムジャンプなし）
       state.instrSpinning = false;
       instrBtn.textContent = '▷';
       instrBtn.disabled = false;
