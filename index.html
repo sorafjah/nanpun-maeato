@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -324,6 +325,20 @@ canvas#clockCanvas:active { cursor: grabbing; }
     </div>
 
     <div class="setting-row">
+      <span class="setting-label">時刻指示の上限</span>
+      <div class="setting-control">
+        <select id="setInstrMax">
+          <option value="10">10分まで</option>
+          <option value="15" selected>15分まで</option>
+          <option value="20">20分まで</option>
+          <option value="30">30分まで</option>
+          <option value="45">45分まで</option>
+          <option value="60">60分まで</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
       <span class="setting-label">停止までの時間</span>
       <div class="setting-control">
         <button class="spin-btn" id="decDecel">▽</button>
@@ -365,6 +380,7 @@ const state = {
   minutes: 0,
   clockStep: 5,
   instrStep: 5,
+  instrMax: 15,
   decelTime: 3,
   direction: 'random',
   displayMode: 'analog',
@@ -385,6 +401,7 @@ const instrDir = document.getElementById('instrDir');
 
 const setClockStep = document.getElementById('setClockStep');
 const setInstrStep = document.getElementById('setInstrStep');
+const setInstrMax = document.getElementById('setInstrMax');
 const setDirection = document.getElementById('setDirection');
 const setDisplay = document.getElementById('setDisplay');
 const valDecel = document.getElementById('valDecel');
@@ -402,6 +419,7 @@ document.getElementById('settingsOverlay').addEventListener('click', (e) => {
 
 setClockStep.addEventListener('change', () => { state.clockStep = +setClockStep.value; });
 setInstrStep.addEventListener('change', () => { state.instrStep = +setInstrStep.value; });
+setInstrMax.addEventListener('change', () => { state.instrMax = +setInstrMax.value; });
 setDirection.addEventListener('change', () => { state.direction = setDirection.value; });
 
 setDisplay.addEventListener('change', () => {
@@ -698,8 +716,10 @@ instrBtn.addEventListener('click', () => {
 
 function getInstrCandidates() {
   const step = state.instrStep;
+  const max = state.instrMax;
   const vals = [];
-  for (let v = step; v <= 60; v += step) vals.push(v);
+  for (let v = step; v <= max; v += step) vals.push(v);
+  if (vals.length === 0) vals.push(max); // 安全策
   return vals;
 }
 
@@ -763,3 +783,5 @@ applyDisplayMode();
 
 </body>
 </html>
+
+```
