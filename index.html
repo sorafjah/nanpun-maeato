@@ -156,6 +156,26 @@ canvas#clockCanvas:active { cursor: grabbing; }
 
 .settings-toggle:hover { opacity: 0.7; }
 
+.help-toggle {
+  position: fixed;
+  bottom: 12px;
+  left: 64px;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.help-toggle:hover { opacity: 0.7; }
+
 .settings-overlay {
   display: none;
   position: fixed;
@@ -255,6 +275,18 @@ canvas#clockCanvas:active { cursor: grabbing; }
 
 .settings-close:hover { background: var(--btn-hover); }
 
+/* ===== Help / Intro ===== */
+.help-panel p {
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 10px;
+}
+
+.help-panel .step-num {
+  font-weight: bold;
+  margin-right: 4px;
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 640px) {
   .main-area {
@@ -295,6 +327,20 @@ canvas#clockCanvas:active { cursor: grabbing; }
 
 <!-- Settings Toggle -->
 <button class="settings-toggle" id="settingsToggle" aria-label="設定">⚙</button>
+<!-- Help Toggle -->
+<button class="help-toggle" id="helpToggle" aria-label="使い方">？</button>
+
+<!-- Help / Intro Overlay -->
+<div class="settings-overlay open" id="helpOverlay">
+  <div class="settings-panel help-panel">
+    <h2>つかいかた</h2>
+    <p><span class="step-num">①</span>左の時計の「▷」を押すとルーレットが回って、時刻がランダムに決まります。時計の針を直接ドラッグして時刻を合わせることもできます。</p>
+    <p><span class="step-num">②</span>右の「▷」を押すと「○分前」「○分後」がランダムに表示されます。「前」「後」の文字をタップすると切りかえられます。</p>
+    <p><span class="step-num">③</span>表示された時刻の「○分前（後）」が何時何分になるか、考えて答えましょう。</p>
+    <p><span class="step-num">⚙</span>左下の設定ボタンから、刻み・上限・停止までの時間などを変更できます。</p>
+    <button class="settings-close" id="helpClose">はじめる</button>
+  </div>
+</div>
 
 <!-- Settings Overlay -->
 <div class="settings-overlay" id="settingsOverlay">
@@ -404,6 +450,17 @@ const setInstrMax = document.getElementById('setInstrMax');
 const setDirection = document.getElementById('setDirection');
 const setDisplay = document.getElementById('setDisplay');
 const valDecel = document.getElementById('valDecel');
+
+// ===== Help / Intro Logic =====
+document.getElementById('helpToggle').addEventListener('click', () => {
+  document.getElementById('helpOverlay').classList.add('open');
+});
+document.getElementById('helpClose').addEventListener('click', () => {
+  document.getElementById('helpOverlay').classList.remove('open');
+});
+document.getElementById('helpOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
 
 // ===== Settings Logic =====
 document.getElementById('settingsToggle').addEventListener('click', () => {
